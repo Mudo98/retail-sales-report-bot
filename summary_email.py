@@ -2,17 +2,31 @@ import csv
 import os
 import smtplib
 from collections import defaultdict
+from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from dotenv import load_dotenv
 
+# Resolve paths relative to this script's folder (crucial for Task Scheduler)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ENV_PATH = os.path.join(BASE_DIR, ".env")
+CSV_PATH = os.path.join(BASE_DIR, "sales.csv")
+LOG_PATH = os.path.join(BASE_DIR, "run_log.txt")
+
 # Load environment variables from .env
-load_dotenv()
+load_dotenv(ENV_PATH)
 
 SENDER_EMAIL = os.getenv("SENDER_EMAIL")
 APP_PASSWORD = os.getenv("APP_PASSWORD")
 RECIPIENT_EMAIL = os.getenv("RECIPIENT_EMAIL")
 RESTOCK_THRESHOLD = int(os.getenv("RESTOCK_THRESHOLD", 5))
+
+
+def write_log(status: str, rows_processed: int):
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    log_entry = f"{timestamp} | Status: {status} | Rows processed: {rows_processed}\n"
+    with open(LOG_PATH, mode="a", encoding="utf-8") as log_file:
+        log_file.write(log_entry)
 
 
 def analyze_sales(csv_filepath):
@@ -98,6 +112,13 @@ def send_email(html_content):
 
 
 if __name__ == "__main__":
-    sales_metrics = analyze_sales("sales.csv")
-    html_body = build_html_email(sales_metrics)
-    send_email(html_body)
+    rows_count = 0
+    try:
+        sales_metrics = analyze_sales(CSV_PATH)
+        rows_count = sales_metrics["transactions"]
+        html_body = build_html_email(sales_metrics)
+        send_email(html_body)
+        write_log("SUCCESS", rows_count)
+    except Exception as e:
+        write_log(f"ERROR ({e})", rows_count)
+        print(f"Error running sales summary: {e}")

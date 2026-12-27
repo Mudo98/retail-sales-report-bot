@@ -2,10 +2,12 @@
 
 An automated Python script that parses a daily retail POS CSV file, calculates key sales metrics, flags low-inventory items, and emails an HTML summary report via Gmail SMTP.
 
-## Setup & Usage
-1. Clone the repository and install dependencies: `pip install python-dotenv`
-2. Create a `.env` file with `SENDER_EMAIL`, `APP_PASSWORD`, `RECIPIENT_EMAIL`, and `RESTOCK_THRESHOLD`.
-3. Run `python summary_email.py` (or schedule via Windows Task Scheduler / Linux `cron` at `0 18 * * *` for 6:00 PM daily).
+## Client Setup (3 Simple Steps)
+
+1. **Install & Configure:** Download this folder, run `pip install python-dotenv`, and add `SENDER_EMAIL`, `APP_PASSWORD`, `RECIPIENT_EMAIL`, and `RESTOCK_THRESHOLD` to a `.env` file.
+2. **Test Once:** Run `python summary_email.py` to verify the email sends and creates `run_log.txt` (which tracks run timestamps, status, and rows processed).
+3. **Automate at 6:00 PM Daily:** Schedule `summary_email.py` to run every day at **6:00 PM** using **Windows Task Scheduler** (or `0 18 * * *` in Mac/Linux `crontab -e`).
+
 
 ## Pricing & Business Model Proposal
 * **Recommended Charge:** **KES 15,000 – KES 25,000** (approx. $115 – $190 USD) one-off setup fee, plus an optional **KES 2,500/month** (approx. $20 USD) maintenance retainer.
